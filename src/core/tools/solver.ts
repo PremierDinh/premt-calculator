@@ -12,8 +12,12 @@ export function compileFunction(text: string, ctx: EvalContext): RealFn {
   if (parts.length > 2) throw new Error('too many =');
   const lhs = parse(parts[0].trim() || '0');
   const rhs = parts.length === 2 ? parse(parts[1].trim() || '0') : null;
+  // Parsing and scope allocation are kept out of the sampling loop used by
+  // root finding, graphing, and function analysis.
+  const variables = { ...ctx.variables };
+  const scope = { ...ctx, variables };
   return (x: number) => {
-    const scope = { ...ctx, variables: { ...ctx.variables, x } };
+    variables.x = x;
     try {
       const l = toReal(evalNode(lhs, scope));
       return rhs ? l - toReal(evalNode(rhs, scope)) : l;
@@ -280,6 +284,7 @@ function snapToRoot(x: number, roots: number[]): number {
 
 /** Adaptive Simpson integration. */
 export function integrateAdaptive(fn: RealFn, a: number, b: number, eps = 1e-10): number {
+  let remaining = 100000;
   const simpson = (l: number, r: number, fl: number, fm: number, fr: number) => ((r - l) / 6) * (fl + 4 * fm + fr);
   const recurse = (l: number, r: number, fl: number, fm: number, fr: number, whole: number, e: number, depth: number): number => {
     const m = (l + r) / 2;
@@ -289,7 +294,10 @@ export function integrateAdaptive(fn: RealFn, a: number, b: number, eps = 1e-10)
     const frm = fn(rm);
     const left = simpson(l, m, fl, flm, fm);
     const right = simpson(m, r, fm, frm, fr);
-    if (depth <= 0 || Math.abs(left + right - whole) <= 15 * e) return left + right + (left + right - whole) / 15;
+    const error = left + right - whole;
+    if (!Number.isFinite(error) || --remaining <= 0) return NaN;
+    if (Math.abs(error) <= 15 * e) return left + right + error / 15;
+    if (depth <= 0) return NaN;
     return recurse(l, m, fl, flm, fm, left, e / 2, depth - 1) + recurse(m, r, fm, frm, fr, right, e / 2, depth - 1);
   };
   const fa = fn(a);

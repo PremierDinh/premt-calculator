@@ -16,6 +16,7 @@ export function summation(fn: (k: number) => number, start: number, end: number)
   let s = 0;
   const a = Math.trunc(start);
   const b = Math.trunc(end);
+  checkIterationRange(a, b);
   const step = a <= b ? 1 : -1;
   for (let k = a; step > 0 ? k <= b : k >= b; k += step) s += fn(k);
   return s;
@@ -23,8 +24,17 @@ export function summation(fn: (k: number) => number, start: number, end: number)
 
 export function product(fn: (k: number) => number, start: number, end: number): number {
   let p = 1;
-  for (let k = Math.trunc(start); k <= Math.trunc(end); k++) p *= fn(k);
+  const a = Math.trunc(start);
+  const b = Math.trunc(end);
+  checkIterationRange(a, b);
+  for (let k = a; k <= b; k++) p *= fn(k);
   return p;
+}
+
+function checkIterationRange(a: number, b: number): void {
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || Math.abs(b - a) >= 1_000_000) {
+    throw new RangeError('Iteration range too large');
+  }
 }
 
 export function newtonSolve(fn: (x: number) => number, guess = 0, iters = 40): number {

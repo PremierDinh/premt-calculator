@@ -257,10 +257,19 @@ function solve(mode: SolveMode, expr: string, a: string, b: string, ctx: EvalCon
       return { values, lines, plot: [expr] };
     }
     if (mode === 'integral') {
-      const v = integrateAdaptive(fn, evalBound(a, ctx), evalBound(b, ctx));
+      const lower = evalBound(a, ctx);
+      const upper = evalBound(b, ctx);
+      const v = integrateAdaptive(fn, lower, upper);
       return Number.isFinite(v)
-        ? { values: [{ label: '∫', value: v }], plot: [expr] }
-        : { values: [], error: tr('Tích phân không hội tụ', 'Integral diverges') };
+        ? { values: [{ label: '∫', value: v }], plot: [expr], steps: [
+            { title: tr('Xác định hàm và cận', 'Identify the integrand and bounds'), lines: [`f(x) = ${expr}`, `a = ${short(lower)}, b = ${short(upper)}`] },
+            { title: tr('Xấp xỉ bằng quy tắc Simpson', 'Approximate using Simpson’s rule'), lines: [
+              'S(a,b) = (b−a)·[f(a) + 4f((a+b)/2) + f(b)]/6',
+              tr('Chia đôi từng khoảng và so sánh tổng mới với xấp xỉ trước để kiểm soát sai số.', 'Bisect each interval and compare the refined sum with the previous estimate to control error.'),
+              `∫ ≈ ${short(v)}`,
+            ] },
+          ] }
+        : { values: [], error: tr('Không thể xấp xỉ tích phân trên khoảng này.', 'Could not approximate the integral on this interval.') };
     }
     const x0 = evalBound(a, ctx);
     const y0 = fn(x0);
@@ -269,6 +278,7 @@ function solve(mode: SolveMode, expr: string, a: string, b: string, ctx: EvalCon
     const d2raw = (derivative(fn, x0 + 1e-4) - derivative(fn, x0 - 1e-4)) / 2e-4;
     const d2 = Math.abs(d2raw) < 1e-6 ? 0 : Number(d2raw.toPrecision(7));
     if (!Number.isFinite(y0)) return { values: [], error: tr('Hàm không xác định tại x₀', 'f is undefined at x₀') };
+    if (!Number.isFinite(d1)) return { values: [], error: tr('Không tính được đạo hàm hai phía tại x₀.', 'Cannot estimate the two-sided derivative at x₀.') };
     const intercept = y0 - d1 * x0;
     const tangent = linearText(d1, intercept);
     const slopeExpr = d1 === 0 ? '' : `${d1 < 0 ? '-' : ''}${Math.abs(d1)}x`;
@@ -277,9 +287,16 @@ function solve(mode: SolveMode, expr: string, a: string, b: string, ctx: EvalCon
       values: [
         { label: 'f(x₀)', value: y0 },
         { label: 'f′(x₀)', value: d1 },
-        { label: 'f″(x₀)', value: d2 },
+        ...(Number.isFinite(d2) ? [{ label: 'f″(x₀)', value: d2 }] : []),
       ],
       lines: [`${tr('Tiếp tuyến', 'Tangent')}: ${tangent}`],
+      steps: [
+        { title: tr('Tính hệ số góc bằng sai phân trung tâm', 'Estimate the slope by central differences'), lines: [
+          `x₀ = ${short(x0)}, f(x₀) = ${short(y0)}`,
+          `f′(x₀) ≈ [f(x₀+h) − f(x₀−h)]/(2h) ≈ ${short(d1)}`,
+        ] },
+        { title: tr('Lập phương trình tiếp tuyến', 'Form the tangent line'), lines: ['y = f(x₀) + f′(x₀)(x−x₀)', tangent] },
+      ],
       plot: [expr, (slopeExpr + interceptExpr).replace(/^\+/, '') || '0'],
     };
   } catch {

@@ -501,33 +501,35 @@ button.solveAngle {
 .solveSteps summary {
   cursor: pointer;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--accent);
 }
 
 .solveSteps ol {
   list-style: none;
-  margin: 10px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 14px;
 }
 
 .solveSteps li {
   display: grid;
-  gap: 3px;
-  padding-left: 10px;
+  gap: 6px;
+  padding-left: 12px;
   border-left: 2px solid var(--accent);
 }
 
 .solveStepTitle {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .solveStepLine {
   font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
-  font-size: 15px;
+  font-size: 18px;
+  line-height: 1.65;
   overflow-x: auto;
   white-space: nowrap;
 }

@@ -7,20 +7,26 @@ export function factorial(n: number): number {
 }
 
 export function nPr(n: number, r: number): number {
-  n = Math.trunc(n);
-  r = Math.trunc(r);
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(r)) throw new Error('Expected integers');
   if (r < 0 || n < 0 || r > n) throw new Error('Invalid permutation');
   let out = 1;
-  for (let i = 0; i < r; i++) out *= n - i;
+  for (let i = 0; i < r; i++) {
+    out *= n - i;
+    if (!Number.isFinite(out)) throw new Error('Overflow');
+  }
   return out;
 }
 
 export function nCr(n: number, r: number): number {
-  n = Math.trunc(n);
-  r = Math.trunc(r);
+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(r)) throw new Error('Expected integers');
   if (r < 0 || n < 0 || r > n) throw new Error('Invalid combination');
   r = Math.min(r, n - r);
   let out = 1;
-  for (let i = 1; i <= r; i++) out = (out * (n - r + i)) / i;
+  let exact = 1n;
+  for (let i = 1; i <= r; i++) {
+    exact = exact * BigInt(n - r + i) / BigInt(i);
+    out = Number(exact);
+    if (!Number.isFinite(out)) throw new Error('Overflow');
+  }
   return out;
 }

@@ -60,7 +60,7 @@ function real(value: number, settings: CalculatorSettings): string {
 }
 
 function solveQuadratic(a: number, b: number, c: number, settings: CalculatorSettings, lang: Language): string {
-  if (Math.abs(a) < 1e-12) return solveGeneral(b, -c, settings, lang);
+  if (a === 0) return solveGeneral(b, -c, settings, lang);
   if (shouldPreferFraction(settings)) {
     const roots = exactQuadraticRoots(a, b, c);
     if (roots) {
@@ -68,17 +68,26 @@ function solveQuadratic(a: number, b: number, c: number, settings: CalculatorSet
       return roots.map((r, i) => `x${i + 1}=${localizeNumber(r.text, settings)}`).join('\n');
     }
   }
-  const delta = b * b - 4 * a * c;
+  // Normalize first to avoid overflow in b² and reduce cancellation when the
+  // coefficients are very large or very small.
+  const scale = Math.max(Math.abs(a), Math.abs(b), Math.abs(c));
+  const an = a / scale;
+  const bn = b / scale;
+  const cn = c / scale;
+  const delta = bn * bn - 4 * an * cn;
   if (delta < 0) {
-    const re = formatNumber(-b / (2 * a), settings);
-    const im = formatNumber(Math.abs(Math.sqrt(-delta) / (2 * a)), settings);
+    const re = formatNumber(-bn / (2 * an), settings);
+    const im = formatNumber(Math.abs(Math.sqrt(-delta) / (2 * an)), settings);
     return `x1=${re}+${im}i\nx2=${re}-${im}i`;
   }
-  if (Math.abs(delta) < 1e-10) {
-    return `x=${formatNumber(-b / (2 * a), settings)}`;
+  if (delta === 0) {
+    return `x=${formatNumber(-bn / (2 * an), settings)}`;
   }
-  const x1 = (-b + Math.sqrt(delta)) / (2 * a);
-  const x2 = (-b - Math.sqrt(delta)) / (2 * a);
+  // The conventional -b ± √Δ formula loses precision when the terms nearly
+  // cancel. Compute the well-conditioned root first, then use the product.
+  const q = -0.5 * (bn + Math.sign(bn || 1) * Math.sqrt(delta));
+  const x1 = q / an;
+  const x2 = q === 0 ? (-bn - Math.sqrt(delta)) / (2 * an) : cn / q;
   return `x1=${formatNumber(x1, settings)}\nx2=${formatNumber(x2, settings)}`;
 }
 
