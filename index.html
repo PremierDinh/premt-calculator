@@ -15,7 +15,7 @@
       name="description"
       content="Máy tính khoa học online miễn phí: 13 ứng dụng, giải phương trình mọi nghiệm, khảo sát hàm số, tích phân, đạo hàm, ma trận, đồ thị, đổi đơn vị, cơ số N. Chạy ngay trên trình duyệt, không cần cài đặt."
     />
-    <meta name="keywords" content="máy tính khoa học online, máy tính casio online, giải phương trình, khảo sát hàm số, tích phân, đạo hàm, ma trận, vẽ đồ thị, scientific calculator" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="premt calculator" />
     <meta property="og:title" content="premt calculator — Máy tính khoa học online miễn phí" />
@@ -25,14 +25,22 @@
     />
     <meta property="og:url" content="https://premierdinh.github.io/premt-calculator/" />
     <meta property="og:image" content="https://premierdinh.github.io/premt-calculator/premt-logo.jpg" />
+    <meta property="og:image:alt" content="premt calculator — máy tính khoa học online" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="premt calculator — Máy tính khoa học online miễn phí" />
+    <meta
+      name="twitter:description"
+      content="Giải phương trình, khảo sát hàm số, tích phân, ma trận, đồ thị và 13 ứng dụng máy tính khoa học ngay trên trình duyệt."
+    />
+    <meta name="twitter:image" content="https://premierdinh.github.io/premt-calculator/premt-logo.jpg" />
+    <meta name="twitter:image:alt" content="premt calculator — máy tính khoa học online" />
     <title>premt calculator — Máy tính khoa học online miễn phí</title>
     <script>
       try {
-        var saved = localStorage.getItem('premt-theme');
-        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        const savedTheme = localStorage.getItem('premt-theme');
+        const dark = savedTheme ? savedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         if (dark) document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
     </script>
